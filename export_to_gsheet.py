@@ -33,7 +33,7 @@ HEADERS = [
     "Tender Link",
 ]
 
-CREDENTIALS_PATH = r"C:\Users\PREET\Downloads\fetch pronzo\pronzo-57f711f3dc2f.json"
+CREDENTIALS_PATH = "pronzo-57f711f3dc2f.json"
 SPREADSHEET_ID = "1cdj3S30OXji8VP8EAE4p5xV99WO6ZL5PvFFS0KZc6-I"
 WORKSHEET_NAME = "Sheet1"
 CSV_PATH = "tender.csv"

@@ -1,0 +1,43 @@
+name: Prozorro Tender Pipeline
+
+on:
+  workflow_dispatch:        # Manual trigger from GitHub UI
+  schedule:
+    - cron: '0 6 * * *'    # Daily at 06:00 UTC (08:00 Kyiv)
+
+jobs:
+  fetch-and-export:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests gspread google-auth
+
+      # --- Stage 1: Fetch tenders and generate tender.csv ---
+      - name: Run fetch_data.py
+        run: python fetch_data.py
+
+      - name: Commit tender.csv
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tender.csv
+          # Only commit if there are changes
+          git diff --cached --quiet || git commit -m "Update tender.csv — $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
+
+      # --- Stage 2: Push to Google Sheets ---
+      - name: Write GSheet credentials file
+        run: echo '${{ secrets.GSHEET_CREDENTIALS }}' > pronzo-57f711f3dc2f.json
+
+      - name: Run export_to_gsheet.py
+        run: python export_to_gsheet.py
